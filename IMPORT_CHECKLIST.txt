@@ -1,0 +1,141 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                  n8n WORKFLOW IMPORT CHECKLIST                             ║
+║                                                                            ║
+║  Estimated Time: 10 minutes                                               ║
+║  Files to Import: 5 JSON files from workflows/n8n_workflows/              ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+PRE-IMPORT CHECKLIST
+────────────────────────────────────────────────────────────────────────────
+☐ SSH tunnel is open
+  Command: ssh -i ~/.ssh/gcp-key -L 5678:localhost:5678 ashour@34.141.75.208
+  Check: You should see "ashour@instance-..." in the terminal
+
+☐ Can access n8n
+  Open: http://localhost:5678
+  Expected: n8n login screen or dashboard
+
+☐ Logged into n8n
+  First visit: Create an account (email + password)
+  Return visits: You'll be logged in automatically
+
+════════════════════════════════════════════════════════════════════════════
+
+IMPORT STEPS (Repeat for each workflow)
+────────────────────────────────────────────────────────────────────────────
+
+WORKFLOW 1: 1_job_ingestion.json
+───────────────────────────────────
+1. ☐ Click "+" button (top-left of Workflows list)
+2. ☐ Select "Import from file"
+3. ☐ Choose: workflows/n8n_workflows/1_job_ingestion.json
+4. ☐ Review the workflow (should show 5 nodes)
+5. ☐ Click "Save"
+6. ☐ In Workflows list, toggle ON the workflow
+7. ☐ Status: ✅ Imported & Active
+
+WORKFLOW 2: 2_job_scoring.json
+───────────────────────────────
+1. ☐ Repeat steps 1-7 above
+2. ☐ Status: ✅ Imported & Active
+
+WORKFLOW 3: 3_daily_digest.json
+────────────────────────────────
+1. ☐ Repeat steps 1-7 above
+2. ☐ Status: ✅ Imported & Active
+
+WORKFLOW 4: 4_approval_workflow.json
+─────────────────────────────────────
+1. ☐ Repeat steps 1-7 above
+2. ☐ Status: ✅ Imported & Active
+
+WORKFLOW 5: 5_document_generation.json
+───────────────────────────────────────
+1. ☐ Repeat steps 1-7 above
+2. ☐ Status: ✅ Imported & Active
+
+════════════════════════════════════════════════════════════════════════════
+
+ACTIVATION VERIFICATION
+────────────────────────────────────────────────────────────────────────────
+In the Workflows list, verify ALL 5 have blue toggles:
+
+  1. Job Ingestion           [●] ON
+  2. Job Scoring             [●] ON
+  3. Daily Digest            [●] ON
+  4. Approval Handler        [●] ON
+  5. Document Generation     [●] ON
+
+════════════════════════════════════════════════════════════════════════════
+
+TESTING (Do This!)
+────────────────────────────────────────────────────────────────────────────
+☐ Open Workflow 1 (Job Ingestion)
+☐ Click "Execute Workflow" button (play icon, bottom-right)
+☐ Watch execution log:
+   ☐ Node: Schedule → Skipped ✅
+   ☐ Node: Scrape All Sources → Success ✅
+   ☐ Node: Parse Jobs → Success ✅
+   ☐ Node: Score Jobs → Success ✅
+☐ See "Workflow Execution Completed" at bottom ✅
+
+If you see RED ERRORS instead of green checkmarks:
+  → Check service status on GCP: docker-compose ps
+  → Restart services if needed: docker-compose restart
+  → Try executing again
+
+════════════════════════════════════════════════════════════════════════════
+
+CONFIGURATION (Optional but Recommended)
+────────────────────────────────────────────────────────────────────────────
+Before workflows run on their schedule, fill in .env on GCP:
+
+Command:
+  ssh -i ~/.ssh/gcp-key ashour@34.141.75.208
+  nano ~/job_hunt/.env
+
+Add these (if not already present):
+  ANTHROPIC_API_KEY=sk-proj-your-key-here
+  TELEGRAM_BOT_TOKEN=123456:ABC-def...
+  TELEGRAM_CHAT_ID=987654321
+
+Then restart services:
+  docker-compose restart
+
+════════════════════════════════════════════════════════════════════════════
+
+SUCCESS INDICATORS
+────────────────────────────────────────────────────────────────────────────
+✅ All 5 workflows imported
+✅ All 5 workflows toggled ON
+✅ Workflow 1 executes without red errors
+✅ n8n shows "Workflow Execution Completed"
+
+════════════════════════════════════════════════════════════════════════════
+
+AUTOMATIC EXECUTION SCHEDULE (After Activation)
+────────────────────────────────────────────────────────────────────────────
+Workflow 1 (Ingestion)    → 9:00 AM and 6:00 PM (daily)
+Workflow 3 (Digest)       → 8:00 PM (daily)
+Workflow 5 (Generation)   → Every 5 minutes (continuous)
+
+Workflows 2 & 4 require manual triggers or Telegram interactions.
+
+════════════════════════════════════════════════════════════════════════════
+
+NEXT STEPS
+────────────────────────────────────────────────────────────────────────────
+1. Complete the checklist above ✓
+2. Activate all workflows
+3. Test Workflow 1
+4. Wait for tomorrow morning (9am) for first automated run
+5. Check Telegram for notifications
+
+════════════════════════════════════════════════════════════════════════════
+
+Questions? See:
+  • WEB_IMPORT_STEPS.md — Detailed step-by-step guide
+  • QUICK_START.md — Quick reference
+  • WORKFLOW_IMPORT_GUIDE.md — Troubleshooting section
+
+════════════════════════════════════════════════════════════════════════════

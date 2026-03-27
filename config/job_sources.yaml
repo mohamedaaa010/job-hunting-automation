@@ -1,0 +1,310 @@
+# Job Sources Configuration
+# Defines how to scrape from EnglishJobs.de, StepStone, and LinkedIn
+
+sources:
+  englishjobs:
+    enabled: true
+    priority: 1
+    name: "EnglishJobs.de"
+    base_url: "https://www.englishjobs.de"
+    scrape_type: "dynamic"  # Uses Playwright (requires JS rendering)
+    
+    # Search parameters
+    search_config:
+      keywords:
+        - "Investment Analyst"
+        - "Financial Analyst"
+        - "Data Analyst"
+        - "Credit Analyst"
+        - "Equity Research"
+      location:
+        - "Remote"
+        - "Hybrid"
+        - "Germany"
+      language: "English"
+      
+    # Page structure (for parsing)
+    selectors:
+      job_list: ".job-listing"  # Container for each job
+      job_title: "h2.job-title"
+      company_name: ".company-name"
+      location: ".job-location"
+      salary: ".job-salary"
+      job_description: ".job-description"
+      apply_button: "a.apply-btn"
+      date_posted: ".date-posted"
+    
+    # Pagination
+    pagination:
+      enabled: true
+      selector: "a.next-page"
+      pages_to_fetch: 5  # 5 pages per run = ~100 jobs
+    
+    # Rate limiting
+    rate_limit:
+      requests_per_minute: 10
+      delay_between_requests_ms: 6000  # 6 seconds
+    
+    # Deduplication
+    dedup_field: "application_url"  # Use URL as unique key
+    
+    # Notes
+    notes: |
+      EnglishJobs.de is primary source for Germany-based English roles.
+      Requires Playwright for JS rendering.
+      No API available; scraping only.
+
+  stepstone:
+    enabled: true
+    priority: 2
+    name: "StepStone.de"
+    base_url: "https://www.stepstone.de"
+    scrape_type: "dynamic"
+    
+    search_config:
+      keywords:
+        - "Investment Analyst"
+        - "Financial Analyst"
+        - "Data Analyst"
+      location:
+        - "Remote"
+        - "Hybrid"
+        - "Cottbus"
+        - "Berlin"
+        - "Germany"
+      language: "English"
+      
+    selectors:
+      job_list: ".job-item"
+      job_title: "h2.job-title"
+      company_name: ".company"
+      location: ".location"
+      salary: ".salary-range"
+      job_description: ".job-details"
+      apply_button: "a[data-testid='apply-button']"
+      date_posted: ".date"
+    
+    pagination:
+      enabled: true
+      selector: "a[rel='next']"
+      pages_to_fetch: 5
+    
+    rate_limit:
+      requests_per_minute: 8
+      delay_between_requests_ms: 8000  # 8 seconds (more strict)
+    
+    dedup_field: "application_url"
+    
+    notes: |
+      StepStone is largest German job board.
+      More strict rate limiting (8s between requests).
+      Offers both dynamic (JS) and static HTML.
+
+  linkedin:
+    enabled: true
+    priority: 3
+    name: "LinkedIn"
+    base_url: "https://www.linkedin.com"
+    scrape_type: "dynamic"  # Requires login
+    
+    search_config:
+      keywords:
+        - "Investment Analyst"
+        - "Financial Analyst"
+        - "Research Analyst"
+      location:
+        - "Germany"
+        - "Europe"
+      remote: "remote"
+      
+    authentication:
+      required: true
+      type: "browser_session"  # Headless browser with login
+      username_env: "LINKEDIN_EMAIL"
+      password_env: "LINKEDIN_PASSWORD"
+    
+    selectors:
+      job_list: ".jobs-search__results-list > li"
+      job_title: "h3.base-search-card__title"
+      company_name: "h4.base-search-card__subtitle"
+      location: ".job-search-card__location"
+      salary: "[data-testid='salary-main-rail']"
+      job_description: ".show-more-less-html__markup"
+      apply_button: "button[aria-label*='Apply']"
+      date_posted: ".job-search-card__listdate"
+    
+    pagination:
+      enabled: true
+      type: "scroll"  # Infinite scroll
+      scroll_pause_ms: 2000
+      max_scrolls: 5
+    
+    rate_limit:
+      requests_per_minute: 3  # Very strict
+      delay_between_requests_ms: 20000  # 20 seconds
+    
+    dedup_field: "source_url"  # LinkedIn job IDs in URL
+    
+    notes: |
+      LinkedIn is risky for scraping (ToS violation risk).
+      Use headless Playwright with real browser session.
+      Anti-bot detection: use realistic delays, rotate user agents.
+      Consider skipping if LinkedIn blocks you repeatedly.
+      Alternative: Use LinkedIn API (free for limited use).
+      
+      Fallback strategy:
+      - If LinkedIn scraper fails 3x in a row, disable for 24h
+      - Log failure reason for manual review
+      - Continue with EnglishJobs + StepStone
+
+  indeed:
+    enabled: false  # Disabled for V1; Phase 2 addition
+    priority: 4
+    name: "Indeed.de"
+    base_url: "https://www.indeed.de"
+    scrape_type: "api_preferred"
+    
+    search_config:
+      keywords:
+        - "Investment Analyst"
+        - "Financial Analyst"
+      location: "Germany"
+    
+    api_config:
+      endpoint: "https://api.indeed.com/v2/jobs"  # Check if available
+      auth_type: "publisher_id"  # Indeed Publisher API
+    
+    notes: |
+      Phase 2 candidate. Indeed has published API.
+      Check https://opensource.indeedeng.io/api/
+
+
+# === GLOBAL CONFIGURATION ===
+
+global:
+  # User agent rotation (to avoid blocking)
+  user_agents:
+    - "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+    - "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    - "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+  
+  # Proxy (optional)
+  use_proxy: false
+  proxy_list: []
+  
+  # Browser settings for Playwright
+  browser_config:
+    headless: true
+    timeout_ms: 30000
+    viewport_width: 1280
+    viewport_height: 720
+    
+  # Parsing defaults
+  parsing:
+    extract_ats_type: true  # Detect Workday, Greenhouse, Lever, etc.
+    extract_salary: true
+    extract_sponsorship: true
+    detect_easy_apply: true
+    
+  # Storage
+  storage:
+    save_raw_html: true  # For debugging
+    save_screenshots: true  # On failure
+    raw_payload_path: "data/raw_payloads"
+    screenshot_path: "data/screenshots"
+
+
+# === SCHEDULING ===
+
+scheduling:
+  # How often to run ingestion
+  ingestion_schedule:
+    frequency: "2x daily"  # 09:00 and 18:00
+    cron: "0 9,18 * * *"
+    
+  # Per-source schedule
+  per_source:
+    englishjobs:
+      cron: "0 9,18 * * *"
+      timeout_minutes: 30
+    stepstone:
+      cron: "0 9,18 * * *"
+      timeout_minutes: 30
+    linkedin:
+      cron: "0 9 * * *"  # Only once daily (slower, more risky)
+      timeout_minutes: 45
+
+
+# === ERROR HANDLING ===
+
+error_handling:
+  # Retry strategy
+  retries:
+    max_attempts: 3
+    backoff_strategy: "exponential"  # 1s, 5s, 30s
+    
+  # When to skip a source
+  skip_conditions:
+    - consecutive_failures: 5  # Skip after 5 failures
+      duration_hours: 24  # Skip for 24h
+    - rate_limit_hits: 10
+      duration_hours: 24
+    - connection_timeout: 3
+      
+  # Fallback behavior
+  fallback:
+    if_all_sources_fail: "notify_user_on_telegram"
+    disable_automation_threshold: 4  # Disable if 4 sources fail
+
+
+# === NOTES FOR IMPLEMENTATION ===
+
+implementation_notes: |
+  
+  1. SELECTORS:
+     - These CSS/XPath selectors are approximate
+     - Will need adjustment when sites update
+     - Store actual selectors in database for versioning
+     - Log selector mismatches for debugging
+  
+  2. RATE LIMITING:
+     - Respect delays between requests
+     - Use random delays (5-7s instead of fixed 6s)
+     - Rotate user agents
+     - Vary request patterns (don't scrape at exact same time daily)
+  
+  3. DEDUPLICATION:
+     - Primary key: source + source_id (e.g., englishjobs_12345)
+     - Check if application_url already in jobs table
+     - Log duplicates in database for analytics
+  
+  4. ATS DETECTION:
+     - Parse job_description for known ATS markers
+     - Examples: "Click here to apply on Workday"
+     - Store ats_type in jobs.ats_type for Phase 5
+  
+  5. ERROR LOGGING:
+     - On scraping failure: save raw HTML (data/raw_payloads/)
+     - Take screenshot on Playwright failure
+     - Log exact error message with timestamp
+     - Re-run failed sources next cycle
+  
+  6. LINKEDIN STRATEGY:
+     - High value but high risk
+     - Start with headless login only
+     - If blocked: pause 24h, then retry
+     - Monitor for CAPTCHA / 2FA challenges
+     - Have fallback message: "Manual LinkedIn review needed"
+     - Future: Migrate to LinkedIn API if available
+  
+  7. TESTING:
+     - Test each scraper in isolation
+     - Verify selectors on latest site version
+     - Log sample parsed jobs for review
+     - Validate normalized schema matches database
+     
+---
+
+**Last updated:** 2026-03-26
+**Status:** Ready for Phase 2 implementation
+**Next:** Build actual scrapers in src/ingestion/

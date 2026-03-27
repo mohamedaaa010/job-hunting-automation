@@ -1,0 +1,234 @@
+{
+  "personal": {
+    "full_name": "Mohamed Ashour Merei",
+    "email": "mohamed_merei@outlook.com",
+    "phone": "+49 1520 6162794",
+    "location": "Cottbus, Brandenburg, Germany",
+    "timezone": "Europe/Berlin"
+  },
+  
+  "legal": {
+    "work_authorization": "German resident permit",
+    "blue_card_eligible": true,
+    "visa_sponsorship_needed": false
+  },
+  
+  "job_search": {
+    "target_roles": [
+      "Investment Analyst",
+      "Financial Analyst",
+      "Research Analyst",
+      "Credit Analyst",
+      "Equity Research Associate",
+      "L&D Manager (transition role)"
+    ],
+    "seniority": "mid-level",
+    "years_experience": 8,
+    "industries": [
+      "Finance & Investment",
+      "Corporate Training",
+      "EdTech",
+      "Tech (as L&D enabler)",
+      "Fintech"
+    ],
+    "remote_preference": "remote_preferred",
+    "relocation_preference": "stay_in_germany"
+  },
+  
+  "compensation": {
+    "salary_target_eur": 51000,
+    "salary_min_eur": 45000,
+    "salary_max_eur": 58000,
+    "blue_card_minimum_eur": 50700,
+    "notice_period_days": 30,
+    "salary_currency": "EUR"
+  },
+  
+  "languages": {
+    "arabic": {
+      "level": "native",
+      "reading": "C2",
+      "writing": "C2",
+      "speaking": "C2",
+      "listening": "C2"
+    },
+    "english": {
+      "level": "C1",
+      "reading": "C2",
+      "writing": "C1",
+      "speaking": "C1",
+      "listening": "C2",
+      "certification": "IELTS Band 8"
+    },
+    "german": {
+      "level": "B1",
+      "reading": "B1",
+      "writing": "B1",
+      "speaking": "B1",
+      "listening": "B1",
+      "target_level": "B2",
+      "target_date": "2026-06-30"
+    }
+  },
+  
+  "skills": {
+    "core": [
+      "Learning & Development",
+      "Training delivery",
+      "Leadership development",
+      "Onboarding",
+      "Performance improvement",
+      "Instructional design"
+    ],
+    "analytical": [
+      "Financial analysis",
+      "Investment analysis",
+      "Data analysis",
+      "SQL",
+      "Python",
+      "Excel",
+      "Power BI",
+      "Google Sheets",
+      "Looker Studio"
+    ],
+    "soft_skills": [
+      "Stakeholder management",
+      "Communication",
+      "Coaching",
+      "Facilitation",
+      "Program management",
+      "Cross-functional collaboration"
+    ]
+  },
+  
+  "technical_skills": {
+    "languages": ["Python", "SQL"],
+    "tools": [
+      "Excel",
+      "Power BI",
+      "Google Sheets",
+      "Looker Studio",
+      "Git",
+      "Tableau"
+    ],
+    "other": [
+      "LMS (Cornerstone, Saba, Moodle)",
+      "HRIS systems",
+      "CRM systems"
+    ]
+  },
+  
+  "certifications": [
+    "Globally Certified Trainer (Teleperformance)",
+    "Certified Training Lead (Teleperformance)",
+    "Leading People and Teams (University of Michigan)",
+    "Social Psychology (Wesleyan University)",
+    "CFA Level 1 (preparing, June 2026)"
+  ],
+  
+  "preferred_companies": [
+    "Deutsche Telekom",
+    "SAP",
+    "Allianz",
+    "Siemens",
+    "Munich Re",
+    "AXA",
+    "Commerzbank",
+    "DZ Bank",
+    "European investment firms",
+    "German FinTech startups"
+  ],
+  
+  "excluded_companies": [
+    "Teleperformance",
+    "JustLife",
+    "Property Shop Investment"
+  ],
+  
+  "target_keywords": [
+    "investment analyst",
+    "financial analyst",
+    "research analyst",
+    "data analyst",
+    "credit analyst",
+    "equity research",
+    "portfolio analysis",
+    "risk analysis",
+    "compliance",
+    "financial planning",
+    "training",
+    "L&D",
+    "program management"
+  ],
+  
+  "excluded_keywords": [
+    "sales",
+    "customer service",
+    "call center",
+    "telemarketing",
+    "commission-based",
+    "on-site only",
+    "manual labor",
+    "entry-level"
+  ],
+  
+  "documents": {
+    "resume_master": {
+      "file_path": "./data/resume_master.txt",
+      "last_updated": "2026-03-15",
+      "sections": [
+        "about_me",
+        "work_experience",
+        "education",
+        "languages",
+        "skills",
+        "certifications"
+      ]
+    },
+    "cover_letter_style": {
+      "opening": "Specific role + clear value prop. Show relevant experience immediately.",
+      "evidence": "Concrete metrics. Examples: '+15% sales productivity', 'reduced onboarding by 50%'",
+      "connection": "Mirror job description language back. Show alignment to their needs.",
+      "closing": "Forward-looking + collaborative. Example: 'I would be glad to bring X to support Y'",
+      "tone": "Professional, warm, results-focused",
+      "forbidden_phrases": [
+        "passionate about",
+        "synergy",
+        "leverage",
+        "I am excited to",
+        "I would be thrilled",
+        "I am a team player"
+      ],
+      "required_phrases": [
+        "delivered measurable",
+        "partnered with stakeholders",
+        "drove +X%",
+        "led end-to-end",
+        "improved",
+        "tracked results"
+      ]
+    }
+  },
+  
+  "urls": {
+    "linkedin": "https://www.linkedin.com/in/mohamedashour",
+    "portfolio": "https://www.ashourmindset.com",
+    "github": "https://github.com/ashour",
+    "cv_online": "https://drive.google.com/drive/ashour_cv"
+  },
+  
+  "screening_answers": {
+    "notice_period": "I can start within 30 days.",
+    "remote_preference": "I prefer remote or hybrid arrangements. I am based in Germany and available for travel within DACH.",
+    "salary_negotiation": "My target is €51,000 annually, with flexibility between €48,000 and €55,000 depending on the role and benefits.",
+    "visa_sponsorship": "I have a German residence permit and do not require visa sponsorship.",
+    "language": "I am fluent in English (IELTS Band 8, C1 professional), native Arabic, and B1 German (preparing for DTZ exam).",
+    "relocate": "I am based in Germany and prefer to stay in the DACH region."
+  },
+  
+  "custom_fields": {
+    "cfa_level_1_target": "June 2026",
+    "career_transition_note": "Transitioning from L&D to investment analysis. Strong analytical background with SQL/Python and financial modeling interest.",
+    "unique_value": "8 years of training + stakeholder management experience. Brings structured thinking, data-driven mindset, and proven ability to learn complex domains quickly."
+  }
+}

@@ -1,0 +1,149 @@
+version: '3.8'
+
+services:
+
+  # ── N8N Orchestrator ──────────────────────────────────────────────────────────
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: job_hunt_n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD:-changeme}
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=Europe/Berlin
+      - TZ=Europe/Berlin
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows/n8n_workflows:/home/node/.n8n/workflows:ro
+    networks:
+      - job_hunt_net
+
+  # ── Scraper Service (EnglishJobs + StepStone) ──────────────────────────────────
+  scraper_service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.scraper
+    container_name: job_hunt_scraper
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+    networks:
+      - job_hunt_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Parser Service ─────────────────────────────────────────────────────────────
+  parser_service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.parser
+    container_name: job_hunt_parser
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+    networks:
+      - job_hunt_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Scorer Service ─────────────────────────────────────────────────────────────
+  scorer_service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.scorer
+    container_name: job_hunt_scorer
+    restart: unless-stopped
+    ports:
+      - "5003:5003"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+    networks:
+      - job_hunt_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Generator Service (Cover Letters) ──────────────────────────────────────────
+  generator_service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.generator
+    container_name: job_hunt_generator
+    restart: unless-stopped
+    ports:
+      - "5004:5004"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+    networks:
+      - job_hunt_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Telegram Bot + Webhook API ─────────────────────────────────────────────────
+  telegram_service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.telegram
+    container_name: job_hunt_telegram
+    restart: unless-stopped
+    ports:
+      - "5005:5005"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - GENERATOR_SERVICE_URL=http://generator_service:5004
+      - SCORER_SERVICE_URL=http://scorer_service:5003
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+    networks:
+      - job_hunt_net
+    depends_on:
+      - generator_service
+      - scorer_service
+
+volumes:
+  n8n_data:
+
+networks:
+  job_hunt_net:
+    driver: bridge

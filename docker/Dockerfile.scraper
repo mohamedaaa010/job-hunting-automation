@@ -1,0 +1,15 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir flask playwright requests beautifulsoup4 lxml
+
+RUN playwright install chromium && playwright install-deps chromium
+
+COPY src/services/scraper_service.py /app/scraper_service.py
+
+EXPOSE 5001
+
+CMD ["python", "scraper_service.py"]

@@ -1,0 +1,258 @@
+{
+  "name": "2. Job Scoring",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "workflow-trigger",
+      "name": "When Called by Ingestion",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "schema": { "value": "public" },
+        "table": { "value": "jobs" },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "notIn",
+              "keyValue": "SELECT job_id FROM job_scores"
+            }
+          ]
+        },
+        "options": {
+          "limit": 50
+        }
+      },
+      "id": "fetch-unscored",
+      "name": "Fetch Unscored Jobs",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [320, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-creds",
+          "name": "Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://scorer_service:5003/score/batch",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "jobs",
+              "value": "={{ $json }}"
+            },
+            {
+              "name": "method",
+              "value": "hybrid"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "score-batch",
+      "name": "Score Jobs (Batch)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [540, 300]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": { "value": "public" },
+        "table": { "value": "job_scores" },
+        "conflictColumns": "job_id,candidate_id",
+        "dataMode": "autoMapInputData"
+      },
+      "id": "save-scores",
+      "name": "Save Scores to DB",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [760, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-creds",
+          "name": "Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.routing.action }}",
+              "rightValue": "auto_shortlist",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "route-auto-shortlist",
+      "name": "Auto-Shortlist?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [980, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.routing.action }}",
+              "rightValue": "telegram_approval",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "route-approval",
+      "name": "Needs Approval?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [980, 400]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": { "value": "public" },
+        "table": { "value": "applications" },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "job_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.score.job_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "shortlisted"
+            },
+            {
+              "fieldId": "approval_status",
+              "fieldValue": "approved"
+            }
+          ]
+        }
+      },
+      "id": "shortlist-job",
+      "name": "Shortlist in DB",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1200, 100],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-creds",
+          "name": "Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": { "value": "4_approval_workflow" },
+        "options": {}
+      },
+      "id": "trigger-approval",
+      "name": "Send Telegram Approval",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1,
+      "position": [1200, 400]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": { "value": "public" },
+        "table": { "value": "applications" },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "job_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.score.job_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "archived"
+            }
+          ]
+        }
+      },
+      "id": "archive-job",
+      "name": "Archive Low Score",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1200, 580],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-creds",
+          "name": "Supabase"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When Called by Ingestion": {
+      "main": [
+        [{ "node": "Fetch Unscored Jobs", "type": "main", "index": 0 }]
+      ]
+    },
+    "Fetch Unscored Jobs": {
+      "main": [
+        [{ "node": "Score Jobs (Batch)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Score Jobs (Batch)": {
+      "main": [
+        [{ "node": "Save Scores to DB", "type": "main", "index": 0 }]
+      ]
+    },
+    "Save Scores to DB": {
+      "main": [
+        [{ "node": "Auto-Shortlist?", "type": "main", "index": 0 }],
+        [{ "node": "Needs Approval?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Auto-Shortlist?": {
+      "main": [
+        [{ "node": "Shortlist in DB", "type": "main", "index": 0 }],
+        [{ "node": "Needs Approval?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Needs Approval?": {
+      "main": [
+        [{ "node": "Send Telegram Approval", "type": "main", "index": 0 }],
+        [{ "node": "Archive Low Score", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Fetches unscored jobs from DB, scores them via scorer service, then routes: auto-shortlist (>=85), Telegram approval (70-84), or archive (<70)."
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "name": "3. Daily Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 20 * * *"
+            }
+          ]
+        }
+      },
+      "id": "digest-schedule",
+      "name": "Daily at 8pm",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COUNT(*) FILTER (WHERE DATE(created_at) = CURRENT_DATE) as jobs_found_today, COUNT(*) FILTER (WHERE status = 'shortlisted' AND DATE(updated_at) = CURRENT_DATE) as shortlisted_today, COUNT(*) FILTER (WHERE approval_status = 'pending') as pending_approval, COUNT(*) FILTER (WHERE status = 'archived' AND DATE(updated_at) = CURRENT_DATE) as archived_today FROM applications"
+      },
+      "id": "get-stats",
+      "name": "Get Today's Stats",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [320, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-creds",
+          "name": "Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "schema": { "value": "public" },
+        "table": { "value": "job_scores" },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "total_score",
+              "condition": "gte",
+              "keyValue": "70"
+            }
+          ]
+        },
+        "options": {
+          "limit": 5,
+          "order": "total_score.desc"
+        }
+      },
+      "id": "get-top-jobs",
+      "name": "Get Top 5 Jobs",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [320, 480],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase-creds",
+          "name": "Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://telegram_service:5005/send/digest",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "stats",
+              "value": "={{ $('Get Today\\'s Stats').item.json }}"
+            },
+            {
+              "name": "top_jobs",
+              "value": "={{ $('Get Top 5 Jobs').all().map(j => ({ title: j.json.jobs?.title, company: j.json.jobs?.company, score: j.json.total_score })) }}"
+            }
+          ]
+        }
+      },
+      "id": "send-digest",
+      "name": "Send Digest to Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [540, 380]
+    }
+  ],
+  "connections": {
+    "Daily at 8pm": {
+      "main": [
+        [
+          { "node": "Get Today's Stats", "type": "main", "index": 0 },
+          { "node": "Get Top 5 Jobs", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Get Today's Stats": {
+      "main": [
+        [{ "node": "Send Digest to Telegram", "type": "main", "index": 0 }]
+      ]
+    },
+    "Get Top 5 Jobs": {
+      "main": [
+        [{ "node": "Send Digest to Telegram", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Runs at 8pm daily. Sends a digest of today's job hunt activity to Telegram: jobs found, shortlisted, pending approval, and top matches."
+  }
+}
