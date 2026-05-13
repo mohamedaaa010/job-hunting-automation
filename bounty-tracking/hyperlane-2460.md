@@ -1,7 +1,7 @@
 # Hyperlane #2460 — Bounty Tracking
 
-**Status:** Comment posted, awaiting maintainer response.
-**Last update:** 2026-05-11
+**Status:** Comment posted, awaiting maintainer response. Thread now spam-polluted.
+**Last update:** 2026-05-13
 
 ## Issue
 
@@ -14,10 +14,25 @@
 
 ## Our Comment
 
-- **URL:** https://github.com/hyperlane-xyz/hyperlane-monorepo/issues/2460#issuecomment-4417868680
-- **Posted:** 2026-05-11
+- **URL:** https://github.com/hyperlane-xyz/hyperlane-monorepo/issues/2460#issuecomment-4424375097
+- **Author:** mohamedaaa010
+- **Posted:** 2026-05-11 19:47 UTC
 - **Tone:** Substantive design engagement — 5 design questions + bounty status question
 - **Reviewer signal expected:** @nambrot or another core maintainer engages on design questions (1-4), confirms bounty status (5)
+
+**Note:** The initially-recorded ID `4417868680` was wrong — that's a spam comment from `idan57570-art`, not ours.
+
+## Current Thread State (checked 2026-05-13)
+
+1. `#4414334604` (2026-05-10, nambrot) — issue body content (note: original issue opened July 2023, this may be a re-render or recent edit metadata)
+2. `#4417868680` (idan57570-art) — **spam**: "1 RTC claim. Wallet: BVf9eNCQFSamVQ2VwkQZ9UvkUX37j7Syk75DvZtutJef"
+3. `#4424375097` (mohamedaaa010) — **our comment**
+4. `#4427621913` (2026-05-12, idan57570-art) — **spam**: "Auditor Money Hunter. Wallet ready: RTC972526299366 @Scottcjn"
+5. `#4434665133` (2026-05-12, don9x2E) — competing low-effort inquiry: "is bounty active and what's the payout"
+
+**No maintainer reply yet.** Thread SNR is poor due to spam-bot pollution; this likely slows engagement.
+
+**Action posture:** Wait. Do NOT re-ping. The substantive comment stands out on its own merits; pinging adds to thread noise.
 
 ## Corrected Scope (key finding)
 
